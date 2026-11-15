@@ -14,3 +14,14 @@ Open **Actions → Build PullNotify APK**, run the workflow, then download the `
 Android controls the system notification banner; this app displays a separate overlay cue and cannot move the system-owned banner. Notification content is not stored or transmitted by this project.
 
 This CI workflow produces a debug APK for testing, not a production-signed release.
+
+---
+
+## Ownership and credits
+
+- **Project owner / creator:** Shiva Putti
+- **GitHub:** [@puttishiva147](https://github.com/puttishiva147)
+- **Repository:** [puttishiva147/Punchoo](https://github.com/puttishiva147/Punchoo)
+- **Documentation reviewed:** 15 November 2026
+
+Repository creation time and latest source update are maintained by GitHub repository metadata and commit history. The documentation review date above is not a substitute for either timestamp. Third-party libraries, APIs, trademarks and platform components retain their respective owners' rights and licence terms.
