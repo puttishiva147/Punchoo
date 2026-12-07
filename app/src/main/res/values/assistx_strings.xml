@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">AssistX</string>
     <string name="app_tagline">Assistive Floating Ball</string>
 
     <!-- Permissions and Descriptions -->
@@ -30,8 +29,6 @@
     <string name="action_frequent_app">Frequently Used</string>
 
     <!-- Notification Service -->
-    <string name="channel_name">Flux Assist Floating Service</string>
-    <string name="channel_desc">Keeps the floating Flux Assist ball active when backgrounded</string>
     <string name="notification_title">Flux Assist is Active</string>
     <string name="notification_text">Flux Assist ball is running • Radial menu accessible</string>
     <string name="notification_action_toggle">Hide/Show</string>
