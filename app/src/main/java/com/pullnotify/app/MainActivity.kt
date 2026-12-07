@@ -74,7 +74,6 @@ class MainActivity : Activity() {
         actionButton(actions, "Open floating assistant & quick actions") {
             startActivity(Intent().setClassName(this, "com.example.MainActivity"))
         }
-        actionButton(actions, "Open notification characters & settings") { root.smoothScrollTo(0, characterCardTop()) }
         actionButton(actions, "Enable notification access") {
             startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
         }
