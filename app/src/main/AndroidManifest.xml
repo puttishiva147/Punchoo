@@ -22,7 +22,7 @@
         android:roundIcon="@drawable/ic_launcher"
         android:theme="@style/AppTheme"
         android:supportsRtl="true">
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name="com.pullnotify.app.MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -30,7 +30,7 @@
         </activity>
         <activity android:name="com.example.MainActivity" android:exported="false" android:label="PUNCHX Floating Assistant" android:theme="@style/AppTheme" />
         <service
-            android:name=".PullNotificationListener"
+            android:name="com.pullnotify.app.PullNotificationListener"
             android:label="PUNCHX notification listener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
