@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">PullNotify</string>
+    <string name="app_name">PUNCHX</string>
+    <string name="channel_name">PUNCHX Floating Assistant</string>
+    <string name="channel_desc">Persistent notification for the PUNCHX floating assistant.</string>
 </resources>
