@@ -57,12 +57,12 @@ class MainActivity : Activity() {
         }
         brand.addView(logo)
         val brandWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
-        addText(brandWords, "PullNotify", 27f, ink, true)
-        addText(brandWords, "Your notifications, your vibe.", 13f, muted, false)
+        addText(brandWords, "PUNCHX", 27f, ink, true)
+        addText(brandWords, "One app. Assistant + animated notifications.", 13f, muted, false)
         brand.addView(brandWords)
         root.addView(brand)
-        addText(root, "Make every ping feel personal.", 22f, ink, true, 18)
-        addText(root, "PullNotify detects notifications from apps you select and can show a small animated cue. Notification text is never saved.", 14f, muted, false)
+        addText(root, "Your all-in-one personal interaction layer.", 22f, ink, true, 18)
+        addText(root, "PUNCHX combines the floating AssistX controls, quick actions and animated notification characters in one app. Notification text is not saved.", 14f, muted, false)
 
         val statusCard = card()
         addText(statusCard, "QUICK STATUS", 12f, accent, true)
@@ -70,7 +70,11 @@ class MainActivity : Activity() {
         root.addView(statusCard)
 
         val actions = card()
-        addText(actions, "GET STARTED", 12f, accent, true)
+        addText(actions, "PUNCHX MODULES", 12f, accent, true)
+        actionButton(actions, "Open floating assistant & quick actions") {
+            startActivity(Intent().setClassName(this, "com.example.MainActivity"))
+        }
+        actionButton(actions, "Open notification characters & settings") { root.smoothScrollTo(0, characterCardTop()) }
         actionButton(actions, "Enable notification access") {
             startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
         }
