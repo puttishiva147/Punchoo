@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pullnotify.app"
+    namespace = "com.example"
     compileSdk = 35
     defaultConfig {
         applicationId = "com.pullnotify.app"
