@@ -492,11 +492,11 @@ fun MainSettingsScreen(
                         // Shape Selector
                         Text("Form Factor", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = Color(0xFFF8FAFC))
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row(
+                        LazyRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            FloatingShape.entries.forEach { shape ->
+                            items(FloatingShape.entries) { shape ->
                                 val isSelected = settings.floatingShape == shape
                                 FilterChip(
                                     selected = isSelected,
@@ -1504,7 +1504,7 @@ private fun RadialMenuShowcaseCard(
                             onClick = { onSelectCenterShape(shape) },
                             label = {
                                 Text(
-                                    if (shape == FloatingShape.PILL_BAR) "Floating Bar (Pill)" else "Circular Orb (FAB)"
+                                    shape.displayName
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
