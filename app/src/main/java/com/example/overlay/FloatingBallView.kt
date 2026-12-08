@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -291,10 +292,11 @@ class FloatingBallView(
         canvas.save()
         canvas.scale(currentScale, currentScale, cx, cy)
 
-        if (settings.floatingShape == FloatingShape.PILL_BAR) {
-            drawPillBar(canvas, w, h, cx, cy)
-        } else {
-            drawSphereOrb(canvas, w, h, cx, cy)
+        when (settings.floatingShape) {
+            FloatingShape.PILL_BAR -> drawPillBar(canvas, w, h, cx, cy)
+            FloatingShape.SPHERE -> drawSphereOrb(canvas, w, h, cx, cy)
+            FloatingShape.SQUIRCLE -> drawSoftSquare(canvas, w, h)
+            FloatingShape.DIAMOND -> drawDiamond(canvas, w, h)
         }
 
         canvas.restore()
@@ -394,6 +396,54 @@ class FloatingBallView(
         canvas.drawCircle(cx, cy + dotOffset, dotRadius, touchDotPaint)
         canvas.drawCircle(cx - dotOffset, cy, dotRadius, touchDotPaint)
         canvas.drawCircle(cx + dotOffset, cy, dotRadius, touchDotPaint)
+    }
+
+    private fun drawSoftSquare(canvas: Canvas, w: Float, h: Float) {
+        val style = settings.ballStyle
+        val pad = Math.min(w, h) * 0.09f
+        val radius = Math.min(w, h) * 0.27f
+        rectF.set(0f, 0f, w, h)
+        outerGlowPaint.color = style.glowColor.toInt()
+        outerGlowPaint.style = Paint.Style.FILL
+        canvas.drawRoundRect(rectF, radius, radius, outerGlowPaint)
+        rectF.set(pad, pad, w - pad, h - pad)
+        innerCorePaint.shader = LinearGradient(0f, pad, w, h - pad,
+            intArrayOf(0xEE354153.toInt(), style.innerCoreColor.toInt()), null, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(rectF, radius - pad, radius - pad, innerCorePaint)
+        innerCorePaint.shader = null
+        midRingPaint.color = style.ringColor.toInt()
+        midRingPaint.style = Paint.Style.STROKE
+        midRingPaint.strokeWidth = pad * 0.55f
+        canvas.drawRoundRect(rectF, radius - pad, radius - pad, midRingPaint)
+        centerDotPaint.color = style.primaryColor.toInt()
+        canvas.drawCircle(w / 2f, h / 2f, Math.min(w, h) * 0.13f, centerDotPaint)
+        touchDotPaint.color = 0xFFCBD5E1.toInt()
+        canvas.drawCircle(w * 0.28f, h * 0.72f, Math.min(w, h) * 0.035f, touchDotPaint)
+        canvas.drawCircle(w * 0.72f, h * 0.28f, Math.min(w, h) * 0.035f, touchDotPaint)
+    }
+
+    private fun drawDiamond(canvas: Canvas, w: Float, h: Float) {
+        val style = settings.ballStyle
+        val pad = Math.min(w, h) * 0.13f
+        val outer = Path().apply {
+            moveTo(w / 2f, 0f); lineTo(w, h / 2f); lineTo(w / 2f, h); lineTo(0f, h / 2f); close()
+        }
+        val inner = Path().apply {
+            moveTo(w / 2f, pad); lineTo(w - pad, h / 2f); lineTo(w / 2f, h - pad); lineTo(pad, h / 2f); close()
+        }
+        outerGlowPaint.color = style.glowColor.toInt()
+        outerGlowPaint.style = Paint.Style.FILL
+        canvas.drawPath(outer, outerGlowPaint)
+        innerCorePaint.shader = LinearGradient(0f, pad, w, h - pad,
+            intArrayOf(0xEE354153.toInt(), style.innerCoreColor.toInt()), null, Shader.TileMode.CLAMP)
+        canvas.drawPath(inner, innerCorePaint)
+        innerCorePaint.shader = null
+        midRingPaint.color = style.ringColor.toInt()
+        midRingPaint.style = Paint.Style.STROKE
+        midRingPaint.strokeWidth = pad * 0.45f
+        canvas.drawPath(inner, midRingPaint)
+        centerDotPaint.color = style.primaryColor.toInt()
+        canvas.drawCircle(w / 2f, h / 2f, Math.min(w, h) * 0.12f, centerDotPaint)
     }
 
     override fun onDetachedFromWindow() {
