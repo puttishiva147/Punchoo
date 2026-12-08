@@ -37,8 +37,8 @@ class OverlayController(
     private fun getDimensions(settings: BallSettings): Pair<Int, Int> {
         val basePx = dpToPx(settings.ballSizeDp)
         return when (settings.floatingShape) {
-            FloatingShape.PILL_BAR -> Pair((basePx * 1.35f).toInt(), (basePx * 0.65f).toInt())
-            FloatingShape.SPHERE -> Pair(basePx, basePx)
+            FloatingShape.PILL_BAR -> Pair((basePx * 1.45f).toInt(), (basePx * 0.72f).toInt())
+            FloatingShape.SPHERE, FloatingShape.SQUIRCLE, FloatingShape.DIAMOND -> Pair(basePx, basePx)
         }
     }
 
