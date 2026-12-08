@@ -53,7 +53,7 @@ class MainActivity : Activity() {
 
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val logo = ImageView(this).apply {
-            setImageResource(com.pullnotify.app.R.drawable.ic_launcher)
+            setImageResource(com.example.R.drawable.ic_launcher)
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
             background = rounded(0xFF172235.toInt(), 18)
             setPadding(dp(5), dp(5), dp(5), dp(5))
