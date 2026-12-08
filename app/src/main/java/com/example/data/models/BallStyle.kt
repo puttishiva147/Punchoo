@@ -76,6 +76,50 @@ enum class BallStyle(
         menuBgColor = 0xF413161D,
         menuBorderColor = 0x402563EB,
         glassHighlightColor = 0x1AFFFFFF
+    ),
+    AMBER_FLARE(
+        id = "amber_flare",
+        displayName = "Amber Flare",
+        primaryColor = 0xFFF59E0B,
+        glowColor = 0x33F59E0B,
+        innerCoreColor = 0xFF211A13,
+        ringColor = 0xFF70502A,
+        menuBgColor = 0xF4171511,
+        menuBorderColor = 0x40F59E0B,
+        glassHighlightColor = 0x1AFFFFFF
+    ),
+    EMERALD_MINT(
+        id = "emerald_mint",
+        displayName = "Emerald Mint",
+        primaryColor = 0xFF34D399,
+        glowColor = 0x3334D399,
+        innerCoreColor = 0xFF10201C,
+        ringColor = 0xFF285A4A,
+        menuBgColor = 0xF4111917,
+        menuBorderColor = 0x4034D399,
+        glassHighlightColor = 0x1AFFFFFF
+    ),
+    VIOLET_PULSE(
+        id = "violet_pulse",
+        displayName = "Violet Pulse",
+        primaryColor = 0xFFA78BFA,
+        glowColor = 0x33A78BFA,
+        innerCoreColor = 0xFF1B1727,
+        ringColor = 0xFF51406F,
+        menuBgColor = 0xF416131D,
+        menuBorderColor = 0x40A78BFA,
+        glassHighlightColor = 0x1AFFFFFF
+    ),
+    ROSE_COPPER(
+        id = "rose_copper",
+        displayName = "Rose Copper",
+        primaryColor = 0xFFFB7185,
+        glowColor = 0x33FB7185,
+        innerCoreColor = 0xFF24171B,
+        ringColor = 0xFF71404B,
+        menuBgColor = 0xF4191215,
+        menuBorderColor = 0x40FB7185,
+        glassHighlightColor = 0x1AFFFFFF
     );
 
     companion object {
