@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -24,10 +25,10 @@ import org.json.JSONObject
 
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("pullnotify", MODE_PRIVATE) }
-    private val ink = 0xFF20202A.toInt()
-    private val muted = 0xFF6C6A76.toInt()
-    private val accent = 0xFF7557D9.toInt()
-    private val canvas = 0xFFF7F6FC.toInt()
+    private val ink = 0xFFF1F5F9.toInt()
+    private val muted = 0xFF94A3B8.toInt()
+    private val accent = 0xFF3B82F6.toInt()
+    private val canvas = 0xFF0B1018.toInt()
     private lateinit var root: LinearLayout
     private lateinit var statusText: TextView
     private lateinit var recentText: TextView
@@ -51,18 +52,22 @@ class MainActivity : Activity() {
         setContentView(scroll)
 
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val logo = TextView(this).apply {
-            text = "✦"; textSize = 29f; gravity = Gravity.CENTER; setTextColor(-1)
-            background = rounded(accent, 18); layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
+        val logo = ImageView(this).apply {
+            setImageResource(com.example.R.drawable.ic_launcher)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            background = rounded(0xFF172235.toInt(), 18)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
+            contentDescription = "PUNCHX logo"
         }
         brand.addView(logo)
         val brandWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
-        addText(brandWords, "PullNotify", 27f, ink, true)
-        addText(brandWords, "Your notifications, your vibe.", 13f, muted, false)
+        addText(brandWords, "PUNCHX", 27f, ink, true)
+        addText(brandWords, "One app. Assistant + animated notifications.", 13f, muted, false)
         brand.addView(brandWords)
         root.addView(brand)
-        addText(root, "Make every ping feel personal.", 22f, ink, true, 18)
-        addText(root, "PullNotify detects notifications from apps you select and can show a small animated cue. Notification text is never saved.", 14f, muted, false)
+        addText(root, "Your all-in-one personal interaction layer.", 22f, ink, true, 18)
+        addText(root, "PUNCHX combines the floating AssistX controls, quick actions and animated notification characters in one app. Notification text is not saved.", 14f, muted, false)
 
         val statusCard = card()
         addText(statusCard, "QUICK STATUS", 12f, accent, true)
@@ -70,7 +75,10 @@ class MainActivity : Activity() {
         root.addView(statusCard)
 
         val actions = card()
-        addText(actions, "GET STARTED", 12f, accent, true)
+        addText(actions, "PUNCHX MODULES", 12f, accent, true)
+        actionButton(actions, "Open floating assistant & quick actions") {
+            startActivity(Intent().setClassName(this, "com.example.MainActivity"))
+        }
         actionButton(actions, "Enable notification access") {
             startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
         }
@@ -143,7 +151,7 @@ class MainActivity : Activity() {
         addText(appCard, "Choose which apps can trigger a cue.", 13f, muted, false)
         val search = EditText(this).apply {
             hint = "Search installed apps"; textSize = 14f; setSingleLine(true)
-            setPadding(dp(12), dp(4), dp(12), dp(4)); background = rounded(0xFFFFFFFF.toInt(), 12)
+            setPadding(dp(12), dp(4), dp(12), dp(4)); background = rounded(0xFF1B2635.toInt(), 12)
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { query = s?.toString().orEmpty(); renderAppChecks(appList) }
@@ -257,7 +265,7 @@ class MainActivity : Activity() {
 
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(14))
-        background = rounded(0xFFFFFFFF.toInt(), 20)
+        background = rounded(0xFF141C28.toInt(), 20)
         elevation = dp(2).toFloat()
         val lp = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT)
         lp.topMargin = dp(10); lp.bottomMargin = dp(4); layoutParams = lp
