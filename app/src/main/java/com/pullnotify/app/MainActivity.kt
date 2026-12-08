@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -51,9 +52,13 @@ class MainActivity : Activity() {
         setContentView(scroll)
 
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val logo = TextView(this).apply {
-            text = "PX"; textSize = 20f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD); setTextColor(-1)
-            background = rounded(accent, 18); layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
+        val logo = ImageView(this).apply {
+            setImageResource(com.pullnotify.app.R.drawable.ic_launcher)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            background = rounded(0xFF172235.toInt(), 18)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
+            contentDescription = "PUNCHX logo"
         }
         brand.addView(logo)
         val brandWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
