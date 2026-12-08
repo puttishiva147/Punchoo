@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">PUNCHX</string>
-    <string name="app_tagline">Assistive Floating Ball</string>
+    <string name="app_tagline">Assistive controls and animated cues</string>
 
     <!-- Permissions and Descriptions -->
     <string name="permission_overlay_title">Display Over Other Apps</string>
@@ -32,7 +32,7 @@
     <!-- Notification Service -->
     <string name="channel_name">PUNCHX Floating Assistant</string>
     <string name="channel_desc">Keeps the PUNCHX floating assistant active when backgrounded</string>
-    <string name="notification_title">Flux Assist is Active</string>
+    <string name="notification_title">PUNCHX is Active</string>
     <string name="notification_text">PUNCHX floating controls are active</string>
     <string name="notification_action_toggle">Hide/Show</string>
     <string name="notification_action_stop">Stop</string>
