@@ -95,8 +95,8 @@ fun BallPreviewCard(
                 contentAlignment = Alignment.Center
             ) {
                 val isPill = settings.floatingShape == FloatingShape.PILL_BAR
-                val canvasWidth = if (isPill) (settings.ballSizeDp * 1.35f).dp else settings.ballSizeDp.dp
-                val canvasHeight = if (isPill) (settings.ballSizeDp * 0.65f).dp else settings.ballSizeDp.dp
+                val canvasWidth = if (isPill) (settings.ballSizeDp * 1.45f).dp else settings.ballSizeDp.dp
+                val canvasHeight = if (isPill) (settings.ballSizeDp * 0.72f).dp else settings.ballSizeDp.dp
 
                 Canvas(
                     modifier = Modifier
@@ -156,7 +156,7 @@ fun BallPreviewCard(
                         val dotR = h * 0.09f
                         drawCircle(Color(0xFFCBD5E1), dotR, Offset(cx - w * 0.28f, cy))
                         drawCircle(Color(0xFFCBD5E1), dotR, Offset(cx + w * 0.28f, cy))
-                    } else {
+                    } else if (settings.floatingShape == FloatingShape.SPHERE) {
                         val radius = (size.minDimension / 2f) * pulseScale
 
                         // Outer glow
@@ -200,6 +200,38 @@ fun BallPreviewCard(
                         drawCircle(Color(0xFFCBD5E1), dotRadius, Offset(cx, cy + offset))
                         drawCircle(Color(0xFFCBD5E1), dotRadius, Offset(cx - offset, cy))
                         drawCircle(Color(0xFFCBD5E1), dotRadius, Offset(cx + offset, cy))
+                    } else {
+                        val pad = size.minDimension * 0.10f
+                        val corner = size.minDimension * 0.26f
+                        drawRoundRect(
+                            color = Color(style.glowColor).copy(alpha = settings.ballOpacity * 0.6f),
+                            topLeft = Offset(pad * 0.25f, pad * 0.25f),
+                            size = Size(w - pad * 0.5f, h - pad * 0.5f),
+                            cornerRadius = CornerRadius(corner, corner)
+                        )
+                        if (settings.floatingShape == FloatingShape.SQUIRCLE) {
+                            drawRoundRect(
+                                brush = Brush.linearGradient(listOf(Color(0xFF354153), Color(style.innerCoreColor))),
+                                topLeft = Offset(pad, pad),
+                                size = Size(w - pad * 2f, h - pad * 2f),
+                                cornerRadius = CornerRadius(corner, corner),
+                                alpha = settings.ballOpacity
+                            )
+                            drawRoundRect(
+                                color = Color(style.ringColor),
+                                topLeft = Offset(pad, pad),
+                                size = Size(w - pad * 2f, h - pad * 2f),
+                                cornerRadius = CornerRadius(corner, corner),
+                                style = Stroke(width = pad * 0.35f)
+                            )
+                        } else {
+                            val diamond = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(cx, pad); lineTo(w - pad, cy); lineTo(cx, h - pad); lineTo(pad, cy); close()
+                            }
+                            drawPath(diamond, brush = Brush.linearGradient(listOf(Color(0xFF354153), Color(style.innerCoreColor))), alpha = settings.ballOpacity)
+                            drawPath(diamond, color = Color(style.ringColor), style = Stroke(width = pad * 0.35f))
+                        }
+                        drawCircle(Color(style.primaryColor), size.minDimension * 0.12f, Offset(cx, cy))
                     }
                 }
             }
