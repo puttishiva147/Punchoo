@@ -24,3 +24,4 @@ android {
 dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 }
+// Build audit refresh: rebuild the current default-branch source for APK verification.
