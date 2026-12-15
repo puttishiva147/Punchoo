@@ -25,3 +25,11 @@ This CI workflow produces a debug APK for testing, not a production-signed relea
 - **Documentation reviewed:** 15 November 2026
 
 Repository creation time and latest source update are maintained by GitHub repository metadata and commit history. The documentation review date above is not a substitute for either timestamp. Third-party libraries, APIs, trademarks and platform components retain their respective owners' rights and licence terms.
+
+---
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/puttishiva147/AppKart/main/assets/stg-wordmark.svg" alt="Shiva Technologies Group (STG) official wordmark" width="360" />
+  <p><strong>Developed &amp; Maintained by Shiva Technologies Group (STG)</strong></p>
+  <p>This project is part of the STG product portfolio. Its product identity, technical scope, licence, and third-party attributions remain as documented above.</p>
+</div>
