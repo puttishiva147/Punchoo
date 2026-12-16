@@ -1,22 +1,22 @@
-name: Build PullNotify APK
+name: Build PUNCHX Combined APK
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, master]
+    branches: [main, master, punchx/combined-app]
   push:
-    branches: [main, master]
+    branches: [main, master, punchx/combined-app]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pullnotify-build-${{ github.ref }}
+  group: punchx-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build PUNCHX Combined Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -41,7 +41,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PullNotify-debug-apk
+          name: PUNCHX-combined-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
