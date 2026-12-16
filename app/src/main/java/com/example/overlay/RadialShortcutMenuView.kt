@@ -8,20 +8,17 @@ import android.content.Intent
 import com.example.MainActivity
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import com.example.R
 import com.example.actions.ActionExecutor
 import com.example.data.models.ActionType
 import com.example.data.models.BallSettings
@@ -30,7 +27,7 @@ import com.example.haptics.HapticManager
 import com.example.haptics.HapticType
 import com.example.ui.motion.MotionSystem
 import kotlin.math.cos
-import kotlin.math.roundToInt
+import kotlin.math.min
 import kotlin.math.sin
 
 class RadialShortcutMenuView(
@@ -49,12 +46,10 @@ class RadialShortcutMenuView(
     val isClosingMenu: Boolean get() = isClosing
     private var currentDismissAnim: ValueAnimator? = null
 
-    // Sophisticated Graphite & Refined Blue Design Tokens
     private val colorTileBg = Color.parseColor("#1C212B")
     private val colorTileBorder = Color.parseColor("#2A3342")
     private val colorAccentBlue = settings.radialAccentColor.toInt()
     private val colorTextPrimary = Color.parseColor("#F8FAFC")
-    private val colorTextSecondary = Color.parseColor("#94A3B8")
 
     private val centerFabContainer: FrameLayout
     private val centerPlusText: TextView
@@ -69,39 +64,39 @@ class RadialShortcutMenuView(
     init {
         isPillBar = settings.radialCenterShape == FloatingShape.PILL_BAR
 
-        // Scrim background with Glassmorphism blur
-        setBackgroundColor(Color.parseColor("#4410141C"))
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-            try {
-                setRenderEffect(android.graphics.RenderEffect.createBlurEffect(24f, 24f, android.graphics.Shader.TileMode.CLAMP))
-            } catch (ignored: Exception) {
-            }
-        }
+        // Keep the full-screen touch layer transparent and crisp.
+        // A RenderEffect here blurs the entire view hierarchy, including every button.
+        setBackgroundColor(Color.parseColor("#2210141C"))
         isFocusable = true
         isFocusableInTouchMode = true
-        setOnClickListener {
-            dismissWithAnimation()
-        }
+        setOnClickListener { dismissWithAnimation() }
 
         val displayMetrics = resources.displayMetrics
         val screenWidth = displayMetrics.widthPixels
         val screenHeight = displayMetrics.heightPixels
 
         orbitRadiusPx = dpToPx(106).toFloat()
-        val marginBuffer = (orbitRadiusPx + dpToPx(38)).toInt()
+        val requestedMargin = (orbitRadiusPx + dpToPx(50)).toInt()
+        val marginBuffer = min(
+            requestedMargin,
+            (min(screenWidth, screenHeight) / 2 - dpToPx(28)).coerceAtLeast(dpToPx(28))
+        )
 
-        // Clamp the orbit center so the full circular orbit is guaranteed visible on screen
-        orbitCenterX = (ballX + ballSize / 2).coerceIn(marginBuffer, (screenWidth - marginBuffer).coerceAtLeast(marginBuffer))
-        orbitCenterY = (ballY + ballSize / 2).coerceIn(marginBuffer, (screenHeight - marginBuffer).coerceAtLeast(marginBuffer))
+        orbitCenterX = (ballX + ballSize / 2).coerceIn(
+            marginBuffer,
+            (screenWidth - marginBuffer).coerceAtLeast(marginBuffer)
+        )
+        orbitCenterY = (ballY + ballSize / 2).coerceIn(
+            marginBuffer,
+            (screenHeight - marginBuffer).coerceAtLeast(marginBuffer)
+        )
 
-        // Minimalist Glassmorphism circular disc framing the radial orbit
         val glassDiameter = ((orbitRadiusPx + dpToPx(38)) * 2).toInt()
         val glassOrb = View(context).apply {
-            val p = LayoutParams(glassDiameter, glassDiameter).apply {
+            layoutParams = LayoutParams(glassDiameter, glassDiameter).apply {
                 leftMargin = orbitCenterX - glassDiameter / 2
                 topMargin = orbitCenterY - glassDiameter / 2
             }
-            layoutParams = p
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.parseColor("#3319202B"))
@@ -113,34 +108,24 @@ class RadialShortcutMenuView(
 
         val actions = settings.actions
         val count = actions.size
-
-        // Calculate Trigonometric Orbit Offsets:
-        // angle = -90° (top / 12 o'clock) + i * (360° / N)
-        // dx = radius * cos(angle)
-        // dy = radius * sin(angle)
         for (i in 0 until count) {
-            val angleDeg = -90.0 + (i * (360.0 / count))
+            val angleDeg = -90.0 + (i * (360.0 / count.coerceAtLeast(1)))
             val angleRad = Math.toRadians(angleDeg)
             val dx = (orbitRadiusPx * cos(angleRad)).toFloat()
             val dy = (orbitRadiusPx * sin(angleRad)).toFloat()
             satelliteOffsets.add(Pair(dx, dy))
-
             val satelliteView = createSatelliteItem(actions[i])
             addView(satelliteView)
             satelliteViews.add(satelliteView)
         }
 
-        // Central Trigger: Floating Bar or Circular Orb with '+'
         val fabW = if (isPillBar) dpToPx(84) else dpToPx(54)
         val fabH = if (isPillBar) dpToPx(42) else dpToPx(54)
-
         centerFabContainer = FrameLayout(context).apply {
-            val params = LayoutParams(fabW, fabH).apply {
+            layoutParams = LayoutParams(fabW, fabH).apply {
                 leftMargin = orbitCenterX - fabW / 2
                 topMargin = orbitCenterY - fabH / 2
             }
-            layoutParams = params
-
             background = GradientDrawable().apply {
                 if (isPillBar) {
                     shape = GradientDrawable.RECTANGLE
@@ -157,7 +142,6 @@ class RadialShortcutMenuView(
         }
 
         if (isPillBar) {
-            // Left and right accent indicator dots matching the floating bar
             val dotSize = dpToPx(4)
             val leftDot = View(context).apply {
                 layoutParams = LayoutParams(dotSize, dotSize).apply {
@@ -190,26 +174,18 @@ class RadialShortcutMenuView(
             gravity = Gravity.CENTER
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         }
-
         centerFabContainer.addView(centerPlusText)
         addView(centerFabContainer)
+        centerFabContainer.setOnClickListener { dismissWithAnimation() }
 
-        centerFabContainer.setOnClickListener {
-            dismissWithAnimation()
-        }
-
-        // Initial entrance state (collapsed at center)
-        for (view in satelliteViews) {
+        satelliteViews.forEach { view ->
             view.scaleX = 0f
             view.scaleY = 0f
             view.alpha = 0f
             view.translationX = 0f
             view.translationY = 0f
         }
-
-        post {
-            animateOpen()
-        }
+        post { animateOpen() }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -225,14 +201,11 @@ class RadialShortcutMenuView(
         val isFrequentApp = action == ActionType.FREQUENT_APP
         val frequentApp = if (isFrequentApp) com.example.utils.AppUsageTracker.getMostFrequentlyUsedApp(context) else null
         val itemSize = dpToPx(50)
-
         val container = FrameLayout(context).apply {
-            val params = LayoutParams(itemSize, itemSize).apply {
+            layoutParams = LayoutParams(itemSize, itemSize).apply {
                 leftMargin = orbitCenterX - itemSize / 2
                 topMargin = orbitCenterY - itemSize / 2
             }
-            layoutParams = params
-
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 if (isFlashlightActive) {
@@ -253,12 +226,9 @@ class RadialShortcutMenuView(
 
         val customIconId = settings.customIcons[action.id]
         val iconRes = com.example.data.models.ShortcutIconRegistry.getIconRes(customIconId, action.iconRes)
-
         val iconView = ImageView(context).apply {
             val iconSize = dpToPx(if (isFrequentApp && frequentApp?.icon != null) 26 else 22)
-            layoutParams = LayoutParams(iconSize, iconSize).apply {
-                gravity = Gravity.CENTER
-            }
+            layoutParams = LayoutParams(iconSize, iconSize).apply { gravity = Gravity.CENTER }
             if (isFrequentApp && frequentApp?.icon != null) {
                 setImageDrawable(frequentApp.icon)
                 clearColorFilter()
@@ -273,7 +243,6 @@ class RadialShortcutMenuView(
         }
         container.addView(iconView)
 
-        // Dynamic badge indicator for Frequently Used slot or customized icon
         if (isFrequentApp || customIconId != null) {
             val badge = View(context).apply {
                 val badgeSize = dpToPx(if (isFrequentApp) 7 else 5)
@@ -312,7 +281,6 @@ class RadialShortcutMenuView(
                 onActionClicked(action)
             }
         }
-
         return container
     }
 
@@ -336,18 +304,14 @@ class RadialShortcutMenuView(
                     isLongPressFired = false
                     MotionSystem.animatePressDown(touchTarget, 0.88f)
                     hapticManager.performHaptic(HapticType.TINY, settings, isActionEvent = true)
-                    if (onLongAction != null) {
-                        longPressHandler.postDelayed(longPressRunnable, 480L)
-                    }
+                    if (onLongAction != null) longPressHandler.postDelayed(longPressRunnable, 480L)
                     true
                 }
                 MotionEvent.ACTION_UP -> {
                     longPressHandler.removeCallbacks(longPressRunnable)
                     if (!isLongPressFired) {
                         MotionSystem.animateRelease(touchTarget) {
-                            if (!isClosing) {
-                                onAction()
-                            }
+                            if (!isClosing) onAction()
                         }
                     }
                     true
@@ -364,16 +328,13 @@ class RadialShortcutMenuView(
 
     private fun animateOpen() {
         hapticManager.performHaptic(HapticType.LIGHT, settings)
-
         val isReduced = MotionSystem.isReducedMotion(context)
         val duration = if (isReduced) 120L else 280L
-
-        val anim = ValueAnimator.ofFloat(0f, 1f).apply {
+        ValueAnimator.ofFloat(0f, 1f).apply {
             this.duration = duration
             interpolator = OvershootInterpolator(1.3f)
             addUpdateListener { animator ->
                 val fraction = animator.animatedValue as Float
-                // Rotate central icon from '+' to '✕' (0 -> 135 deg)
                 centerPlusText.rotation = 135f * fraction
                 if (!isPillBar) {
                     centerFabContainer.rotation = 135f * fraction
@@ -381,8 +342,6 @@ class RadialShortcutMenuView(
                     centerFabContainer.scaleX = 1f + 0.05f * fraction
                     centerFabContainer.scaleY = 1f + 0.05f * fraction
                 }
-
-                // Trigonometric expansion of satellites outward along orbital vectors
                 for (i in satelliteViews.indices) {
                     val view = satelliteViews[i]
                     val (targetDx, targetDy) = satelliteOffsets[i]
@@ -393,13 +352,11 @@ class RadialShortcutMenuView(
                     view.alpha = fraction.coerceIn(0f, 1f)
                 }
             }
-        }
-        anim.start()
+        }.start()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (isClosing && ev.action == MotionEvent.ACTION_DOWN) {
-            // Rapid tap during dismissal: finalize dismiss instantly so touch is never swallowed
             dismissWithAnimation(instant = true)
             return false
         }
@@ -414,17 +371,14 @@ class RadialShortcutMenuView(
             return
         }
         isClosing = true
-
         if (instant) {
             onDismiss()
             return
         }
 
         hapticManager.performHaptic(HapticType.TINY, settings)
-
         val isReduced = MotionSystem.isReducedMotion(context)
         val duration = if (isReduced) 60L else 140L
-
         currentDismissAnim?.cancel()
         val anim = ValueAnimator.ofFloat(1f, 0f).apply {
             this.duration = duration
@@ -438,7 +392,6 @@ class RadialShortcutMenuView(
                     centerFabContainer.scaleX = 1f + 0.05f * fraction
                     centerFabContainer.scaleY = 1f + 0.05f * fraction
                 }
-
                 for (i in satelliteViews.indices) {
                     val view = satelliteViews[i]
                     val (targetDx, targetDy) = satelliteOffsets[i]
@@ -461,13 +414,8 @@ class RadialShortcutMenuView(
         anim.start()
     }
 
-    private fun dpToPx(dp: Float): Int {
-        return TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            dp,
-            resources.displayMetrics
-        ).toInt()
-    }
+    private fun dpToPx(dp: Float): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, resources.displayMetrics).toInt()
 
     private fun dpToPx(dp: Int): Int = dpToPx(dp.toFloat())
 }
