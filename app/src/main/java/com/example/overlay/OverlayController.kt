@@ -61,7 +61,6 @@ class OverlayController(
         val screenWidth = displayMetrics.widthPixels
         val screenHeight = displayMetrics.heightPixels
 
-        // Free positioning: can be placed anywhere on screen
         val initialX = if (settings.lastPosX in 0..(screenWidth - ballW)) {
             settings.lastPosX
         } else {
@@ -142,7 +141,6 @@ class OverlayController(
     }
 
     private fun openMenu() {
-        // Toggle menu or cancel ongoing closing to support repeated rapid taps flawlessly
         if (radialMenuView != null) {
             if (radialMenuView?.isClosingMenu == true) {
                 closeMenu()
@@ -172,6 +170,9 @@ class OverlayController(
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
+        // Keep the overlay transparent and unblurred. A full-screen BLUR_BEHIND
+        // affects the entire app underneath and makes the radial controls look blurred.
+        // The radial menu draws its own localized glass disc and controls.
         val menuParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -180,10 +181,6 @@ class OverlayController(
                     WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            menuParams.flags = menuParams.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-            menuParams.blurBehindRadius = dpToPx(28)
-        }
 
         if (settings.menuStyle == com.example.data.models.MenuStyle.RADIAL_ORBIT) {
             radialMenuView = RadialShortcutMenuView(
@@ -286,7 +283,6 @@ class OverlayController(
             onAppSelected = { pkg ->
                 settingsRepository.addQuickApp(pkg)
                 closeAppPicker()
-                // Reopen updated menu
                 openMenu()
             },
             onDismiss = {
