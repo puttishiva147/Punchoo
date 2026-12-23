@@ -32,7 +32,7 @@ class OverlayController(
 
     private var isBallAttached = false
 
-    fun isAttached(): Boolean = isBallAttached
+    fun isAttached(): Boolean = isBallAttached && ballView?.isAttachedToWindow == true
 
     private fun getDimensions(settings: BallSettings): Pair<Int, Int> {
         val basePx = dpToPx(settings.ballSizeDp)
@@ -43,7 +43,14 @@ class OverlayController(
     }
 
     fun showBall() {
-        if (isBallAttached || !Settings.canDrawOverlays(context)) return
+        if (isAttached()) return
+        // WindowManager can detach a view without notifying this controller; clear stale state.
+        if (isBallAttached) {
+            ballView = null
+            ballLayoutParams = null
+            isBallAttached = false
+        }
+        if (!Settings.canDrawOverlays(context)) return
 
         AppHelper.preloadAppsAsync(context)
 
