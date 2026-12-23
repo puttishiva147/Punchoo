@@ -8,6 +8,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import com.example.AssistXApp
 import com.example.MainActivity
@@ -26,6 +28,24 @@ class FloatingBallService : Service() {
     private lateinit var settingsRepository: SettingsRepository
     private var overlayController: OverlayController? = null
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
+    private val recoveryHandler = Handler(Looper.getMainLooper())
+    private val recoveryCheck = object : Runnable {
+        override fun run() {
+            if (!::settingsRepository.isInitialized) return
+            if (settingsRepository.getSettings().isServiceEnabled) {
+                // Keep the foreground notification and recover an overlay detached by the OS.
+                try {
+                    startInForeground()
+                    if (overlayController?.isAttached() != true) {
+                        overlayController?.showBall()
+                    }
+                } catch (_: Exception) {
+                    // The next check retries transient WindowManager / foreground-service failures.
+                }
+                recoveryHandler.postDelayed(this, RECOVERY_INTERVAL_MS)
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -36,6 +56,12 @@ class FloatingBallService : Service() {
         // Immediately promote to Foreground Service so the ball stays alive in background
         startInForeground()
         observeSettings()
+        scheduleRecoveryCheck()
+    }
+
+    private fun scheduleRecoveryCheck() {
+        recoveryHandler.removeCallbacks(recoveryCheck)
+        recoveryHandler.postDelayed(recoveryCheck, RECOVERY_INTERVAL_MS)
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -56,6 +82,7 @@ class FloatingBallService : Service() {
         when (action) {
             ACTION_STOP -> {
                 settingsRepository.setServiceEnabled(false)
+                recoveryHandler.removeCallbacks(recoveryCheck)
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
@@ -172,6 +199,7 @@ class FloatingBallService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        recoveryHandler.removeCallbacks(recoveryCheck)
         serviceScope.cancel()
         overlayController?.destroy()
         overlayController = null
@@ -187,6 +215,7 @@ class FloatingBallService : Service() {
         const val ACTION_STOP = "com.example.assistx.ACTION_STOP"
         const val ACTION_TOGGLE = "com.example.assistx.ACTION_TOGGLE"
         const val ACTION_UPDATE_SETTINGS = "com.example.assistx.ACTION_UPDATE_SETTINGS"
+        private const val RECOVERY_INTERVAL_MS = 15_000L
 
         @Volatile
         var instance: FloatingBallService? = null
